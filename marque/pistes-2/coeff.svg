@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 120" width="370" height="120" role="img" aria-label="Coeff">
+  <rect width="120" height="120" rx="22" fill="#2563EB"/>
+  <text x="26" y="84" font-family="'JetBrains Mono', monospace" font-size="64" font-weight="800" fill="#FFFFFF">x</text>
+  <text x="66" y="54" font-family="'JetBrains Mono', monospace" font-size="34" font-weight="800" fill="#BFDBFE">n</text>
+  <text x="142" y="80" font-family="'JetBrains Mono', monospace" font-size="56" font-weight="800" letter-spacing="-1" fill="#0B1220">coeff</text>
+</svg>
