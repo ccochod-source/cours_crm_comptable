@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" width="420" height="120" role="img" aria-label="Tangent">
+  <rect width="420" height="120" rx="24" fill="#0A0A0A"/>
+  <circle cx="60" cy="64" r="30" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+  <path d="M6.8 64.7 L78.8 14.2" stroke="#B5F23D" stroke-width="7" stroke-linecap="round"/><circle cx="42.8" cy="39.4" r="7" fill="#B5F23D"/>
+  <text x="134" y="80" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#FFFFFF">tangent</text>
+</svg>

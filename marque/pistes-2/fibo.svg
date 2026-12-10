@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 120" width="330" height="120" role="img" aria-label="Fibo">
+  <rect width="120" height="120" rx="60" fill="#FF5A3C"/>
+  <rect x="35.5" y="46.0" width="7.0" height="7.0" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/><rect x="42.5" y="46.0" width="7.0" height="7.0" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/><rect x="35.5" y="32.0" width="14.0" height="14.0" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/><rect x="14.5" y="32.0" width="21.0" height="21.0" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/><rect x="14.5" y="53.0" width="35.0" height="35.0" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/><rect x="49.5" y="32.0" width="56.0" height="56.0" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.5"/>
+  <path d="M42.5 53.0 A7.0 7.0 0 0 1 35.5 46.0 M49.5 46.0 A7.0 7.0 0 0 1 42.5 53.0 M35.5 32.0 A14.0 14.0 0 0 1 49.5 46.0 M14.5 53.0 A21.0 21.0 0 0 1 35.5 32.0 M49.5 88.0 A35.0 35.0 0 0 1 14.5 53.0 M105.5 32.0 A56.0 56.0 0 0 1 49.5 88.0 " fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <text x="142" y="82" font-family="Inter, Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="-2" fill="#1F1B2E">fibo</text>
+</svg>

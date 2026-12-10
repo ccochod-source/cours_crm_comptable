@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" width="400" height="120" role="img" aria-label="Euclid">
+  <circle cx="60" cy="60" r="46" fill="none" stroke="#0B6E4F" stroke-width="7"/>
+  <path d="M60 14 L99.8 83 L20.2 83 Z" fill="none" stroke="#0B6E4F" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="7" fill="#E9B44C"/>
+  <text x="138" y="78" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="600" letter-spacing="9" fill="#0B3B2E">EUCLID</text>
+</svg>
