@@ -1,12 +1,34 @@
 # Orion · CRM RevOps pour les cabinets comptables
 
-Orion est un projet de cours qui explore comment une équipe commerciale pourrait déployer Dust dans les cabinets comptables. Il transforme une liste d’entreprises en fiches qualifiées, avec des preuves publiques consultables et, lorsque les critères sont remplis, un premier brouillon Gmail personnalisé.
+Orion est un CRM RevOps piloté par un **agent Dust**. Depuis l’onglet **Assistant**, l’équipe commerciale consulte les cabinets et leurs contacts, analyse le pipeline, lance les workflows et retrouve les brouillons Gmail à relire.
+
+Notre pari commercial est de nous spécialiser dans la niche comptable, en commençant par Paris, pour viser **12 cabinets clients signés au 31 décembre 2026**.
 
 | Accès | Usage |
 |---|---|
-| [CRM Orion](https://orion-crm-lemon.vercel.app) | Explorer les cabinets, le pipeline et les brouillons, lancer un workflow et consulter son historique |
+| [CRM Orion](https://orion-crm-lemon.vercel.app) | Ouvrir l’Assistant Dust pour piloter le CRM, puis retrouver les fiches et les exécutions |
 | [Présentation interactive](https://orion-pitch-six.vercel.app) | Parcourir le pari commercial, la démo et le scénario de revenus |
 | [Interface n8n locale](http://127.0.0.1:5678) | Inspecter les nœuds et les exécutions depuis le Mac qui héberge n8n |
+
+## Assistant Dust · Piloter Orion
+
+L’Assistant est l’interface conversationnelle de l’agent Dust qui pilote Orion. Son périmètre couvre l’ensemble de l’outil, de la consultation des fiches jusqu’au suivi des signatures. Un membre peut lui demander où en est un cabinet, quelle action prioriser ou quel workflow lancer, puis retrouver les fiches et les exécutions correspondantes dans le CRM.
+
+| Périmètre | Exemples de demandes |
+| --- | --- |
+| Cabinets et contacts | « Quels cabinets parisiens sont prêts à être contactés ? » ou « Qui est notre interlocuteur chez ce cabinet ? » |
+| Scoring et pipeline | « Pourquoi ce cabinet est-il prioritaire ? », « Quelles opportunités demandent une relance ? » ou « Combien de cabinets distincts ont signé sur les 12 visés ? » |
+| Workflows et suivi | « Lance la collecte et l’enrichissement », « Relance la notation » ou « Montre-moi le résultat de la dernière exécution. » |
+| Activation | « Prépare un brouillon pour ce cabinet s’il est admissible » ou « Affiche les brouillons Gmail à relire. » |
+
+L’agent consulte les données du CRM selon les droits du membre et utilise la file de commandes Orion pour demander à n8n d’exécuter W1, W2 ou W3. Les sources et le statut des commandes restent consultables dans Orion. Le commercial relit le brouillon et décide de l’envoi.
+
+### Démarrer depuis l’Assistant
+
+1. Connectez-vous au CRM et ouvrez **Assistant**.
+2. Demandez quels cabinets sont prioritaires et consultez les preuves associées aux scores.
+3. Demandez la collecte, la notation ou la préparation d’un brouillon selon les dossiers à traiter.
+4. Suivez l’exécution dans **Automatisations**, puis ouvrez **Activation** pour contrôler les brouillons et **Opportunités** pour suivre les prochaines actions et les signatures.
 
 ## Marché, cible et pari commercial
 
@@ -14,37 +36,49 @@ Le pilote cible les entreprises actives du code NAF **69.20Z** dont le siège es
 
 Le cas d’usage Dust part d’un besoin observable. Par exemple, un nouveau collaborateur doit retrouver la procédure interne à suivre avant de transmettre un dossier en revue. Un pilote peut mesurer si Dust retrouve la bonne procédure, cite le bon passage et réduit le temps nécessaire pour obtenir une réponse fiable.
 
-L’objectif du projet est de trouver et de signer les premiers clients Dust. Les volumes de collecte, de notation et de brouillons mesurent l’activité du CRM. Les réponses, rendez-vous qualifiés et signatures servent à mesurer l’impact commercial du pilote.
+Les clôtures et les revues de dossiers reviennent d’un cabinet à l’autre. Si la recherche de décisions et de procédures est un besoin partagé, la même démonstration Dust peut être reprise avec les documents de chaque cabinet. Le suivi commercial compte les cabinets distincts signés sur les 12 visés. Les volumes de collecte, de notation et de brouillons mesurent l’activité du CRM. Les réponses, rendez-vous qualifiés et signatures servent à mesurer l’impact commercial du pilote.
 
 ## Architecture générale
 
 ```mermaid
 flowchart LR
   User["Membre Orion"] --> CRM["CRM Next.js sur Vercel"]
-  CRM --> DB[("Supabase<br/>Auth, données et commandes")]
-  Pitch["Pitch interactif sur Vercel"] --> CRM
-  Queue["n8n sur le Mac<br/>Workflow de commandes"] <--> DB
-  Queue --> W1["W1 · Collecte et enrichissement"]
-  Queue --> W2["W2 · Notation"]
-  Queue --> W3["W3 · Brouillon Gmail"]
-  W1 --> W2 --> W3
+  CRM --> Assistant["Onglet Assistant"]
+  Assistant <--> Dust["Agent Dust"]
+  Dust <-->|"Consulte les données et le statut des commandes"| DB[("Supabase<br/>Auth, données CRM et file de commandes")]
+  Dust -->|"Demande une exécution"| DB
+  CRM <-->|"Fiches, pipeline et historique"| DB
+  Pitch["Présentation interactive"] --> CRM
+  DB <-->|"Commandes et résultats"| Queue["Lecteur de commandes · n8n local"]
+  subgraph Mac["n8n sur le Mac"]
+    Queue
+    W1["W1 · Collecte et enrichissement"]
+    W2["W2 · Scoring"]
+    W3["W3 · Brouillon Gmail"]
+    Queue --> W1
+    Queue --> W2
+    Queue --> W3
+    W1 -->|"Appelle d’abord"| W2
+    W1 -->|"Appelle ensuite"| W3
+  end
   Registry["API Recherche d’entreprises"] --> W1
   W1 <--> Luna["OpenAI GPT-6 Luna"]
   W2 <--> Luna
   W3 <--> Mistral["Mistral"]
   W3 --> Gmail["Gmail · Brouillons"]
-  Logs["Synchronisation locale des résumés n8n"] --> DB
+  Gmail --> Review["Relecture et envoi par le commercial"]
+
 ```
 
 Le navigateur se connecte à Supabase avec une clé publiable. Supabase Auth identifie la personne et la table `crm_members` détermine son accès au CRM. Les identifiants privilégiés des fournisseurs sont configurés côté n8n. Si le Mac est éteint ou que n8n est arrêté, le CRM reste accessible et les commandes attendent dans Supabase.
 
 ## W1 · Collecter et enrichir les cabinets
 
-Identifiant n8n `CrmCabinetEntr01`. Depuis **Automatisations**, le bouton **Lancer toute la chaîne** déclenche W1, puis W2, puis W3. Il existe aussi un déclencheur manuel dans n8n.
+Identifiant n8n `CrmCabinetEntr01`. Demandez à l’agent Dust de lancer toute la chaîne. Le bouton **Lancer toute la chaîne** dans **Automatisations** permet aussi de démarrer la même exécution. W1 appelle W2, puis W3. Un déclencheur manuel existe dans n8n.
 
 ```mermaid
 flowchart TD
-  A["Demande Orion ou test manuel"] --> B["Lire le curseur de collecte Paris"]
+  A["Commande Dust, Automatisations ou test n8n"] --> B["Lire le curseur de collecte Paris"]
   B --> C["Interroger l’API Recherche d’entreprises"]
   C --> D["Filtrer les sièges parisiens et les fiches diffusibles"]
   D --> E{"Page exploitable ?"}
@@ -59,7 +93,8 @@ flowchart TD
   K -- Non --> M["Le cabinet reste à enrichir"]
   L --> N["Appeler W2 une fois"]
   I -- Non --> N
-  N --> O["Appeler W3"]
+  N --> O["W1 appelle ensuite W3"]
+  O --> P["Consulter le résultat dans l’Assistant ou Automatisations"]
 ```
 
 1. **Lire la page à collecter.** Supabase conserve le curseur. L’appel public récupère une page d’entreprises actives et le workflow retient celles qui répondent au périmètre.
@@ -73,11 +108,11 @@ La minuterie de collecte toutes les cinq minutes a été retirée. Le lecteur de
 
 ## W2 · Noter les cabinets prêts
 
-Identifiant n8n `CrmCabinetNote02). W2 est appelé par W1 ou depuis **Lancer la notation** dans le CRM.
+Identifiant n8n `CrmCabinetNote02`. W2 répond à une demande de notation depuis l’Assistant Dust ou **Automatisations**. W1 peut aussi l’appeler.
 
 ```mermaid
 flowchart TD
-  A["Appel W1, commande CRM ou test n8n"] --> B["Charger le lot une seule fois<br/>10 cabinets au maximum"]
+  A["Commande Dust, Automatisations ou appel W1"] --> B["Charger le lot une seule fois<br/>10 cabinets au maximum"]
   B --> C["Préparer la grille et les preuves stockées"]
   C --> D{"Source exploitable ?"}
   D -- Oui --> E["Évaluer avec GPT-6 Luna"]
@@ -86,6 +121,7 @@ flowchart TD
   F --> G
   G --> H["Écrire via crm_enregistrer_evaluation"]
   H --> I["Score, couverture et statut dans Supabase"]
+  I --> J["Consulter la qualification et ses preuves dans Orion"]
 ```
 
 W2 utilise les informations déjà enregistrées. La fonction `crm_prochain_cabinet()` sélectionne les fiches `a_noter` qui ont été enrichies, disposent déjà d’un extrait exploitable ou suivent le parcours sans SIREN. Une fiche qui attend la recherche de W1 reste dans la file d’enrichissement. Les fiches en erreur demandent un traitement spécifique.
@@ -104,11 +140,11 @@ Un critère faible vaut zéro, un critère plausible la moitié et un critère f
 
 ## W3 · Préparer un brouillon Gmail personnalisé
 
-Identifiant n8n `OrionActivation3`. W3 peut être appelé par W1 ou via **Préparer un brouillon Gmail**.
+Identifiant n8n `OrionActivation3`. Demandez à Dust de préparer le premier contact. W3 peut aussi être appelé par W1 ou via **Préparer un brouillon Gmail** dans le CRM.
 
 ```mermaid
 flowchart TD
-  A["Demande de brouillon"] --> B["Sélection Supabase d’un cabinet N1"]
+  A["Commande Dust, Automatisations ou appel W1"] --> B["Sélection Supabase d’un cabinet N1"]
   B --> C{"Cabinet admissible ?"}
   C -- Oui --> D["Préparer le contexte sourcé sans coordonnées"]
   D --> E["Rédiger avec Mistral"]
@@ -123,6 +159,8 @@ flowchart TD
   I -- Oui --> J["Appliquer le modèle HTML Orion"]
   J --> K["Créer un brouillon dans Gmail"]
   K --> L["Enregistrer et vérifier le résultat Gmail"]
+  L --> V["Voir le résultat dans Orion"]
+  K --> Y["Relecture et décision d’envoi par le commercial"]
   I -- Non --> M["Fin sans nouveau brouillon Gmail"]
 ```
 
@@ -132,32 +170,38 @@ flowchart TD
 
 Un W3 terminé peut avoir trouvé zéro candidat. Le statut de l’exécution indique que le traitement est arrivé à sa fin et le compteur Gmail indique combien de brouillons ont effectivement été créés.
 
-## Workflow de commandes · Relier Vercel à n8n
+## Comment une demande Dust déclenche un workflow
 
-Identifiant n8n `OrionWorkflowQueue`. Le CRM écrit dans Supabase et n8n vient chercher la demande. Ce fonctionnement évite d’exposer l’interface n8n du Mac à Internet.
+Identifiant n8n `OrionWorkflowQueue`. Les demandes d’exécution passent par Supabase et n8n vient les chercher. Ce fonctionnement évite d’exposer l’interface n8n du Mac à Internet.
 
 ```mermaid
 sequenceDiagram
   participant U as Membre Orion
-  participant C as CRM Vercel
+  participant A as Assistant Dust
   participant S as Supabase
   participant N as Lecteur n8n local
   participant W as W1, W2 ou W3
-  U->>C: Clique sur un bouton dans Automatisations
-  C->>S: crm_demander_workflow
-  S-->>C: Demande en attente
-  loop Toutes les 15 secondes environ
-    N->>S: crm_prendre_commande
+  U->>A: Demande une information ou une action
+  alt Consultation CRM
+    A->>S: Consulter les données autorisées
+    S-->>A: Fiches, scores, pipeline ou brouillons
+    A-->>U: Répondre avec les éléments du CRM
+  else Exécution d’un workflow
+    A->>S: Déposer une commande Orion
+    S-->>A: Commande en attente
+    loop Toutes les 15 secondes environ
+      N->>S: crm_prendre_commande
+    end
+    S-->>N: Commande réservée et statut en cours
+    N->>W: Exécuter le workflow demandé
+    W-->>N: Résultat ou erreur
+    N->>S: Enregistrer le statut final
+    A->>S: Consulter le résultat
+    A-->>U: Donner le statut et les résultats disponibles
   end
-  S-->>N: Commande réservée et statut en cours
-  N->>W: Exécuter le workflow demandé
-  W-->>N: Résultat ou erreur
-  N->>S: Enregistrer le statut final
-  C->>S: Lire le statut et le résumé de l’exécution
-  C-->>U: Afficher l’historique
 ```
 
-Cliquez sur le **nom d’une demande** dans l’historique pour lire les étapes conservées, les sous-workflows, les durées, les volumes et les erreurs. Un script local synchronise les résumés d’exécution dans Supabase. Les sorties n8n sont des éléments transmis entre nœuds. Pour compter les résultats métier, regardez les étapes d’écriture et les compteurs du CRM.
+Les boutons du CRM utilisent aussi la file, via `crm_demander_workflow`. Dans **Automatisations**, cliquez sur le **nom d’une demande** dans l’historique pour lire les étapes conservées, les sous-workflows, les durées, les volumes et les erreurs. Un script local synchronise les résumés d’exécution dans Supabase. Les sorties n8n sont des éléments transmis entre nœuds. Pour compter les résultats métier, regardez les étapes d’écriture et les compteurs du CRM.
 
 ## Données et écrans du CRM
 
@@ -171,7 +215,7 @@ Cliquez sur le **nom d’une demande** dans l’historique pour lire les étapes
 | `commandes_workflows` | Demande, statut, horodatage et résumé n8n | Automatisations |
 | `crm_members` | Appartenance au CRM pour les comptes Supabase Auth | Contrôle d’accès |
 
-**Pilotage** présente les indicateurs opérationnels et commerciaux. **Données CRM** donne une vue par collection pour retrouver les enregistrements et les sources. **Activation** sert à relire les brouillons et à vérifier leur statut.
+**Assistant** pilote les données et les opérations décrites ci-dessus. **Pilotage** présente les indicateurs opérationnels et commerciaux. **Données CRM** donne une vue par collection pour retrouver les enregistrements et les sources. **Activation** sert à relire les brouillons et à vérifier leur statut.
 
 ## Reproduire et diagnostiquer
 
@@ -181,10 +225,11 @@ Le projet complet comporte le front Next.js dans `frontend/`, la présentation d
 2. Importer les quatre workflows dans la même instance n8n. Renseigner les connexions Supabase, OpenAI, Mistral et Gmail OAuth. Vérifier les URL Supabase et les références entre workflows avant de publier.
 3. Renseigner `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dans le front. Pour la présentation, `NEXT_PUBLIC_ORION_CRM_URL` permet de pointer le bouton de démo vers le CRM hébergé.
 4. Depuis chaque application Next.js, lancer `npm ci` puis `npm run dev` pour ouvrir une instance locale. Pour la production, déployer les deux applications séparément.
-5. Démarrer n8n sur le Mac, ouvrir le CRM avec un compte membre et lancer une demande. Vérifier la file, les écritures Supabase et, pour une activation admissible, le dossier **Brouillons** du compte Gmail relié.
+5. Démarrer n8n sur le Mac. Dans **Assistant**, vérifier d’abord la consultation d’une fiche avec un compte membre, puis demander une exécution et suivre le statut dans **Automatisations**. Pour une activation admissible, contrôler le brouillon dans **Activation** et dans Gmail.
 
 | Symptôme | Où regarder |
 |---|---|
+| L’Assistant affiche un résultat inattendu | Ouvrir la fiche concernée ou vérifier la commande et son statut dans Automatisations |
 | Demande en attente, sans heure de démarrage | Vérifier que le Mac est connecté, que n8n tourne et que le lecteur est actif |
 | W2 termine sans nouvelle note | Regarder combien de fiches sont prêtes et vérifier qu’une autre exécution n’a pas déjà traité le lot |
 | W3 termine sans brouillon | Vérifier le niveau, la preuve, l’e-mail sourcé et l’existence d’un premier brouillon |
