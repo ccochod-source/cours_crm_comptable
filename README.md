@@ -14,7 +14,7 @@ Le pilote cible les entreprises actives du code NAF **69.20Z** dont le siège es
 
 Le cas d’usage Dust part d’un besoin observable. Par exemple, un nouveau collaborateur doit retrouver la procédure interne à suivre avant de transmettre un dossier en revue. Un pilote peut mesurer si Dust retrouve la bonne procédure, cite le bon passage et réduit le temps nécessaire pour obtenir une réponse fiable.
 
-L’objectif de simulation est **12 contrats**. Le scénario du pitch passe de **24 à 48 opportunités qualifiées** avec **25 % de signature** et un revenu moyen par contrat stable. Cela ferait passer le nombre de contrats de 6 à 12. Les volumes de collecte, de notation et de brouillons mesurent l’activité du CRM. Les réponses, rendez-vous, opportunités et signatures servent à tester l’impact commercial.
+L’objectif du projet est de trouver et de signer les premiers clients Dust. Les volumes de collecte, de notation et de brouillons mesurent l’activité du CRM. Les réponses, rendez-vous qualifiés et signatures servent à mesurer l’impact commercial du pilote.
 
 ## Architecture générale
 
@@ -194,3 +194,7 @@ Le projet complet comporte le front Next.js dans `frontend/`, la présentation d
 ### Dernier passage de référence
 
 Le lot terminé le **10 décembre 2026 à 18 h 40** a porté le CRM à **848 cabinets collectés, 147 notés et 12 brouillons Gmail au total**. Par rapport à la capture précédente, cela représente **18 cabinets collectés et 10 notés de plus**, avec zéro nouveau brouillon. Son coût OpenAI estimé d’après les journaux est de **0,44 $**, dont **0,40 $ pour 40 appels de recherche web**. C’est une mesure de ce passage et le coût dépend du volume de recherche et des réponses.
+
+## Alignement avec le cours
+
+[Brief RevOps, choix de conception et matrice de recette](ALIGNEMENT-COURS.md).
